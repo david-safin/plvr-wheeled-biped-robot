@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+cad/build/
+*.gcode
+*.gcode.3mf
