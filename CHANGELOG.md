@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26
+
+- Added `direction_test`, which finds every motor on the bus and shows which
+  way it counts.
+
 ## 2026-12-25
 
 - First public version: firmware, tools, balance simulation, CAD, and notes.

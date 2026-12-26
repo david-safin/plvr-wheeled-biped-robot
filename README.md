@@ -90,6 +90,7 @@ Pins, CAN IDs, and joint directions are in [WIRING.md](WIRING.md).
 
 ```text
 firmware/               Teensy 4.1 sketches
+  direction_test/       Finds motors and shows which way they count, motors off
   leg_read/             Reads the joints, motors off
   leg_move/             Slow, limited leg moves
   imu_read/             IMU check
