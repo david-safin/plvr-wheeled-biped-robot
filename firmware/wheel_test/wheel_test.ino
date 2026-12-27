@@ -7,13 +7,15 @@
 //
 // Serial Monitor commands (then Enter). The wheel must be off the ground and free to turn.
 //   f       find the motor (only one connected)
+//   d       wiring check, wheel does not move (use it when f finds nothing)
 //   s       status: speed, position, current, temperature
 //   w 30    spin at 30 rpm for 3 s, then stop     (max 100, negative = other way)
-//   t 0.2   push with 0.2 A for 1 s, then coast   (max 0.5, negative = other way)
+//   t 0.2   push with 0.2 A for up to 1 s, then coast   (max 0.5, negative = other way)
+//   i 2     set the motor's ID to 1 (left wheel) or 2 (right wheel), saved in the motor. Only one connected.
 //   x       STOP. While moving, any key + Enter stops.
 
 #define BUS Serial1
-const int PIN_DE = 4;
+const int PIN_RX = 0, PIN_TX = 1, PIN_DE = 4;
 const uint32_t PERIOD_US = 5000, SILENCE_MS = 100;
 const float AMPS_PER_COUNT = 8.0f / 32767.0f;
 const int SPEED_CUTOFF = 150, MAX_TEMP = 60;               // rpm, deg C
@@ -83,9 +85,19 @@ void stopWheel() {
 bool find() {
   uint8_t f[10] = {0xC8, 0x64, 0, 0, 0, 0, 0, 0, 0, 0}, r[10];
   for (int k = 0; k < 5; k++) if (exchange(f, r, 20000)) { id = r[0]; break; } else delay(10);
-  if (!id) { Serial.println("No motor found. Check: motor power on, A and B (try swapping them), shared GND, pins 0, 1 and 4."); return false; }
+  if (!id) { Serial.println("No motor found. Check: motor power on, A and B (try swapping them), shared GND, pins 0, 1 and 4. Send d for a wiring check."); return false; }
   Serial.printf("Found the motor at ID %u.\n", id);
   return true;
+}
+void setId(uint8_t want) {
+  if (!find()) return;
+  if (id == want) { Serial.println("It already has that ID."); return; }
+  uint8_t f[10] = {0xAA, 0x55, 0x53, want, 0, 0, 0, 0, 0, 0};
+  for (int k = 0; k < 5; k++) { exchange(f, nullptr, 0); delay(20); }
+  delay(200);
+  id = 0;
+  if (find() && id == want) Serial.println("ID changed. Turn motor power off and on, then send f to confirm it was saved.");
+  else Serial.println("The ID did not change. Turn motor power off and on, then try again.");
 }
 void status() {
   if (!id && !find()) return;
@@ -107,6 +119,7 @@ bool run(uint8_t mode, float want, float seconds) {
     if (millis() - fb.ms > SILENCE_MS) { snprintf(why, sizeof why, "motor stopped answering"); return false; }
     if (fb.fault) { snprintf(why, sizeof why, "motor reports fault 0x%02X", fb.fault); return false; }
     if (tempC > MAX_TEMP) { snprintf(why, sizeof why, "motor is at %d C", tempC); return false; }
+    if (mode == CURRENT_LOOP && abs(fb.rpm) > SPEED_CUTOFF) { Serial.printf("  Reached %d rpm: push over (normal for a free wheel).\n", fb.rpm); return true; }
     if (abs(fb.rpm) > SPEED_CUTOFF) { snprintf(why, sizeof why, "reached %d rpm, over the %d rpm cutoff", fb.rpm, SPEED_CUTOFF); return false; }
     if (Serial.available()) { snprintf(why, sizeof why, "stopped by you"); return false; }
     if (!Serial) { snprintf(why, sizeof why, "Serial Monitor was closed"); return false; }
@@ -118,13 +131,76 @@ bool run(uint8_t mode, float want, float seconds) {
   return true;
 }
 
+// ---- wiring check ----
+// The chip's output (RO) drives its wire only while EN is low. A driven wire ignores the Teensy's weak pull resistors.
+bool isDriven(int pin) {
+  pinMode(pin, INPUT_PULLUP); delay(3); bool up = digitalRead(pin);
+  pinMode(pin, INPUT_PULLDOWN); delay(3); bool down = digitalRead(pin);
+  return up == down;
+}
+bool looksLikeOutput(int pin) {
+  digitalWrite(PIN_DE, LOW); delay(3); bool listening = isDriven(pin);
+  digitalWrite(PIN_DE, HIGH); delay(3); bool sending = isDriven(pin);
+  digitalWrite(PIN_DE, LOW);
+  return listening && !sending;
+}
+bool pauseFor(uint32_t ms) {                               // false if a key was sent
+  while (Serial.available()) Serial.read();
+  uint32_t t = millis();
+  while (millis() - t < ms) if (Serial.available()) { delay(5); while (Serial.available()) Serial.read(); return false; }
+  return true;
+}
+void openBus() { BUS.begin(115200); BUS.transmitterEnable(PIN_DE); }
+
+void wiringCheck() {
+  BUS.end();
+  pinMode(PIN_DE, OUTPUT);
+  pinMode(PIN_TX, INPUT);
+  bool rxOk = looksLikeOutput(PIN_RX), txOk = looksLikeOutput(PIN_TX);
+  Serial.println("1) Teensy to MAX3485:");
+  if (rxOk && !txOk) Serial.println("   GOOD. Pin 0 is on the chip's output, and EN and 3.3V work.");
+  else if (txOk && !rxOk) Serial.println("   SWAPPED. Swap the wires on Teensy pins 0 and 1, then send d again.");
+  else Serial.println("   BAD. The chip's output is on neither pin. Check VCC = 3.3V, GND, pin 4 -> EN, and pins 0 and 1.");
+  if (rxOk && !txOk) {
+    pinMode(PIN_TX, OUTPUT);
+    digitalWrite(PIN_DE, HIGH);
+    Serial.println("2) Meter on DC volts, red on A, black on B, at the motor's data plug. Any key + Enter moves on.");
+    digitalWrite(PIN_TX, HIGH);
+    Serial.println("   Now it should read about +1.5 to +3.3 V (20 s)...");
+    pauseFor(20000);
+    digitalWrite(PIN_TX, LOW);
+    Serial.println("   Now the same with a minus sign (20 s)...");
+    pauseFor(20000);
+    digitalWrite(PIN_TX, HIGH);
+    digitalWrite(PIN_DE, LOW);
+  }
+  openBus();
+  delay(20);
+  if (rxOk && !txOk) {
+    Serial.println("3) Asking the motor three ways:");
+    const uint8_t who[3] = {0xC8, 1, 2}, what[3] = {0x64, 0x74, 0x74};
+    for (int k = 0; k < 3; k++) {
+      uint8_t f[10] = {who[k], what[k], 0, 0, 0, 0, 0, 0, 0, 0};
+      f[9] = crc8(f, 9);
+      while (BUS.available()) BUS.read();
+      BUS.write(f, 10);
+      BUS.flush();
+      Serial.printf("   %s:", k == 0 ? "any ID" : k == 1 ? "ID 1" : "ID 2");
+      int n = 0;
+      uint32_t t = millis();
+      while (millis() - t < 50) if (BUS.available()) { uint8_t b = BUS.read(); if (n++ < 20) Serial.printf(" %02X", b); }
+      Serial.println(n ? "" : " nothing");
+    }
+  }
+  Serial.println("Wiring check finished.");
+}
+
 void setup() {
   Serial.begin(115200);
   while (!Serial && millis() < 4000) {}
-  BUS.begin(115200);
-  BUS.transmitterEnable(PIN_DE);
+  openBus();
   pinMode(LED_BUILTIN, OUTPUT);
-  Serial.println("\nwheel_test ready. Commands: f  s  w 30  t 0.2  x");
+  Serial.println("\nwheel_test ready. Commands: f  d  s  w 30  t 0.2  i 2  x");
   find();
 }
 
@@ -140,6 +216,11 @@ void loop() {
     while (Serial.available() && (Serial.peek() == '\n' || Serial.peek() == '\r')) Serial.read();
     char k = tolower(line[0]), *end; float x = strtof(line + 1, &end); bool hasX = end != line + 1;
     if (k == 'f') { id = 0; find(); }
+    else if (k == 'd') wiringCheck();
+    else if (k == 'i') {
+      if (hasX && (x == 1 || x == 2)) setId((uint8_t)x);
+      else Serial.println("Use i 1 for the left wheel or i 2 for the right wheel.");
+    }
     else if (k == 's') status();
     else if (k == 'x') { if (id) stopWheel(); Serial.println("Stopped."); }
     else if (k == 'w' || k == 't') {
@@ -153,6 +234,6 @@ void loop() {
       if (ok) Serial.print("Done. "); else Serial.printf("STOPPED: %s. ", why);
       Serial.printf("Motor answered %lu of %lu.\n", (unsigned long)a, (unsigned long)b);
       while (Serial.available()) Serial.read();
-    } else Serial.println("Commands: f  s  w 30  t 0.2  x");
+    } else Serial.println("Commands: f  d  s  w 30  t 0.2  i 2  x");
   }
 }

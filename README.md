@@ -13,7 +13,7 @@ stress-tested in simulation, before any of it has to work together.
 *CAD render. The robot is not fully assembled yet.*
 
 **Project status:** In progress (December 2026). The left leg and IMU run on
-the bench. The right leg is being assembled. Wheel hardware tests are next.
+the bench. The right leg is being assembled. Both wheels have passed their first bench test.
 PLVR has not balanced yet.
 
 ## Results at a Glance
@@ -22,6 +22,7 @@ PLVR has not balanced yet.
 |---|---|---|
 | Knee motion, no wheel fitted | Test stand | Reached ±120° |
 | IMU rate while the leg moves | Test stand | 198–200 Hz, longest gap 9–13 ms |
+| Wheel at 30 rpm, no load | Bench | Held 30–31 rpm, 605 of 605 replies at 200 Hz |
 | IMU noise at rest | Bench | Roll 0.12°, pitch 0.09° |
 | Recovery from a starting tilt | Simulation | 34° |
 | Recovery from a push | Simulation | 1.01 m/s kick |
@@ -49,10 +50,10 @@ flowchart LR
 | Part | Qty | Role | State |
 |---|---:|---|---|
 | RobStride EduLite 05 | 4 | Hips and knees, CAN at 1 Mbit/s | Left leg running |
-| Waveshare DDSM315 | 2 | Wheels, RS485 at 115200 baud | Not tested yet |
+| Waveshare DDSM315 | 2 | Wheels, RS485 at 115200 baud | Both tested one at a time |
 | Teensy 4.1 | 1 | Controller | Running |
 | SN65HVD230 | 1 | CAN transceiver | Running |
-| MAX3485 | 2 | RS485 transceivers, one per wheel | Not tested yet |
+| MAX3485 | 2 | RS485 transceivers, one per wheel | First one running |
 | GY-BNO08X (BNO085) | 1 | IMU | Running |
 | 5S LiPo | 1 | Battery | Planned |
 
@@ -136,8 +137,9 @@ Keep the wheel off the ground for `wheel_test`.
 
 - The balance results come from a simplified model: a rigid body with the legs
   held still, on flat ground, with an assumed tyre grip.
-- The wheel program has only been tested against a simulated motor.
-- The leg sketches support the left leg only.
+- The wheel has only been tested unloaded, off the ground. The simulation does
+  not include wheel friction yet, which the bench test shows is significant.
+- The leg sketches run one leg at a time, chosen by `RIGHT_LEG` at the top.
 - The actuators' torque readings have not been checked against a known load.
 - Stress figures assume PLA. The current parts are printed in ABS.
 

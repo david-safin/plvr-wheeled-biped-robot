@@ -9,7 +9,7 @@ All Teensy signals are 3.3 V. Never connect the motor supply to the Teensy or it
 | 23 | SN65HVD230 CRX | Working |
 | 18 / 19 | IMU SDA / SCL (address 0x4B) | Working |
 | 2 / 3 | IMU INT / RST | Working |
-| 1 / 0 / 4 | MAX3485 DI (leg 4) / RO (leg 1) / EN | Planned, not tested. Check RXD/TXD labels with a meter |
+| 1 / 0 / 4 | MAX3485 DI (leg 4) / RO (leg 1) / EN | Working. This board's RXD goes to pin 1 and TXD to pin 0 |
 
 ## CAN bus
 
@@ -20,7 +20,20 @@ All Teensy signals are 3.3 V. Never connect the motor supply to the Teensy or it
 |---|---|---|
 | Left hip | 1 | -1 |
 | Left knee | 3 | +1 |
-| Right hip | 2 | Planned, check by hand |
-| Right knee | 4 | Planned, check by hand |
+| Right hip | 2 | -1 |
+| Right knee | 4 | +1 |
 
-Positive is counterclockwise, seen from the outer side of the left leg. The actuators here shipped on ID 127, so set IDs one motor at a time.
+Positive is counterclockwise, seen from that leg's own outer side. The legs are
+mirror images, so the same angle swings the left leg backward and the right leg
+forward. The actuators here shipped on ID 127, so set IDs one motor at a time.
+
+## Wheels
+
+| Wheel | Motor ID | Forward |
+|---|---|---|
+| Left | 1 | Positive rpm |
+| Right | 2 | Negative rpm |
+
+Positive rpm turns the tyre counterclockwise, seen from its outer face (checked on
+both motors). The reported angle counts down as the wheel turns that way. Each
+wheel has its own RS485 board.

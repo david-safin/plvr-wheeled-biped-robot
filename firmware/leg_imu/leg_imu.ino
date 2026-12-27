@@ -1,4 +1,4 @@
-// leg_imu.ino - Teensy 4.1: slow, limited moves of the left leg while reading the IMU.
+// leg_imu.ino - Teensy 4.1: slow, limited moves of one leg while reading the IMU.
 // The IMU is only watched here. It does not steer the leg yet.
 //
 // CAN: 22 -> CTX, 23 -> CRX.   IMU: SDA 18, SCL 19, INT 2, RST 3.
@@ -7,13 +7,16 @@
 //   z       set zero, with the leg hanging straight down and still
 //   k 10    knee   0 -> +10 -> -10 -> 0 degrees   (max 120)
 //   h 10    hip    same                           (max 90)
-//   b 30    both   crouch and stand, wheel stays under the hip (knee max 120)
+//   b 30    both   crouch and stand, knee bends backward, wheel under the hip (knee max 120)
 //   v 15    peak speed, degrees per second        (default 15, max 60)
 //   a       live angles on/off        s   motor, IMU and timing status
 //   x       STOP. While moving, any key + Enter stops. The leg goes limp and drops.
 //
 // Counterclockwise, seen from the leg side of the stand, is positive.
 // Motors are only on during a move.
+
+// ---- Which leg is connected? true = right leg (IDs 2 and 4), false = left leg (IDs 1 and 3) ----
+const bool RIGHT_LEG = true;
 
 #include <FlexCAN_T4.h>
 #include <Wire.h>
@@ -43,8 +46,8 @@ struct Joint {
   uint32_t lastMs;
 };
 Joint J[2] = {
-  {"hip",  1, -1.0f,  90.0f, 2.0f, 3.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
-  {"knee", 3, +1.0f, 122.0f, 1.2f, 2.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
+  {"hip",  RIGHT_LEG ? 2 : 1, -1.0f,  90.0f, 2.0f, 3.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
+  {"knee", RIGHT_LEG ? 4 : 3, +1.0f, 122.0f, 1.2f, 2.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
 };
 Joint &hip = J[0], &knee = J[1];
 
@@ -205,6 +208,7 @@ float crouchHip(float kneeDeg) {           // hip angle that keeps the wheel und
   return -atan2f(L2 * sinf(r), L1 + L2 * cosf(r)) * DEG;
 }
 void targets(char test, float x, float &h, float &k) {
+  if (test == 'b' && !RIGHT_LEG) x = -x;   // the legs mirror each other: this keeps both knees bending backward
   h = test == 'h' ? x : test == 'b' ? crouchHip(x) : 0;
   k = test == 'h' ? 0 : x;
 }
@@ -365,6 +369,7 @@ void setup() {
   Serial.println();
   imuOk = startImu();
   Serial.println(imuOk ? "IMU ok." : "Carrying on without the IMU.");
+  Serial.printf("%s leg (IDs %u and %u)\n", RIGHT_LEG ? "RIGHT" : "LEFT", hip.id, knee.id);
   Serial.println("leg_imu ready, motors off. Commands: z  k 10  h 10  b 30  v 15  a  s  x");
 }
 

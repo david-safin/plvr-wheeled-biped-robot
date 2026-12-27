@@ -4,6 +4,12 @@
 
 - Added `direction_test`, which finds every motor on the bus and shows which
   way it counts.
+- Leg sketches now run either leg. Right-leg directions were checked by hand;
+  powered moves on the right leg are not tested yet.
+- Fixed the crouch move so the knee bends backward on both legs.
+- `wheel_test` has a `d` command that checks the RS485 wiring.
+- Both wheel motors running on the bench, one at a time. `wheel_test` can now
+  set a motor's ID.
 
 ## 2026-12-25
 

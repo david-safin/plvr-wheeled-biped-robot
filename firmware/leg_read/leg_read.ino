@@ -1,4 +1,4 @@
-// leg_read.ino - Teensy 4.1, stage 1: read both left-leg joints, motors OFF.
+// leg_read.ino - Teensy 4.1, stage 1: read both joints of one leg, motors OFF.
 //
 // Sends only "read parameter" requests. There is no enable, write or motion
 // command anywhere in this file, so it cannot switch a motor on.
@@ -9,6 +9,9 @@
 // Serial Monitor commands (type the letter, press Enter):
 //   z  set zero, with the leg hanging straight down and still
 //   s  show link status in detail
+
+// ---- Which leg is connected? true = right leg (IDs 2 and 4), false = left leg (IDs 1 and 3) ----
+const bool RIGHT_LEG = true;
 
 #include <FlexCAN_T4.h>
 
@@ -28,8 +31,8 @@ struct Joint {
 };
 
 Joint joints[] = {
-  {"hip",  1, -1.0f, 0, 0, 0, false, false, 0, 0, 0},
-  {"knee", 3, +1.0f, 0, 0, 0, false, false, 0, 0, 0},
+  {"hip",  RIGHT_LEG ? 2 : 1, -1.0f, 0, 0, 0, false, false, 0, 0, 0},
+  {"knee", RIGHT_LEG ? 4 : 3, +1.0f, 0, 0, 0, false, false, 0, 0, 0},
 };
 
 bool zeroed = false;
@@ -90,6 +93,7 @@ void setup() {
   can1.setBaudRate(1000000);
   can1.enableFIFO();
   can1.setFIFOFilter(ACCEPT_ALL);
+  Serial.printf("\n%s leg (IDs %u and %u)", RIGHT_LEG ? "RIGHT" : "LEFT", joints[0].id, joints[1].id);
   Serial.println("\nleg_read: motors stay off. z = set zero, s = status");
 }
 
