@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-29
+
+- Added print settings beside the STL files.
+- Left leg and wheel tested under power, so both legs now work on the stand.
+- Added `robot_test`, which runs both legs, both wheels, and the IMU from one
+  Teensy. Tested in simulation only so far.
+
+## 2026-12-28
+
+- Swapped the leg IDs to match how the legs were built: the right leg is 1 and
+  3, the left leg is 2 and 4. Earlier entries use the old labels.
+  The right wheel is 1 and the left wheel is 2.
+- Added `leg_wheel`, which runs a leg and its wheel together with one stop.
+- First powered crouch and roll on the right leg, with a clip in the README.
+- Right leg moved under power with its wheel fitted. The knee's torque reading
+  was within about 5% of the value expected from the leg's weight.
+
 ## 2026-12-26
 
 - Added `direction_test`, which finds every motor on the bus and shows which

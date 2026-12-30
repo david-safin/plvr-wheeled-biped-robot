@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-leg_test.py - slow, limited motion tests for the left leg on the desk stand.
+leg_test.py - slow, limited motion tests for the leg with IDs 1 and 3 on the desk stand.
 Keep it in the same folder as robstride_probe.py.
 
   python leg_test.py link             5 s communication check, motors off

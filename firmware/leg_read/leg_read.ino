@@ -10,7 +10,7 @@
 //   z  set zero, with the leg hanging straight down and still
 //   s  show link status in detail
 
-// ---- Which leg is connected? true = right leg (IDs 2 and 4), false = left leg (IDs 1 and 3) ----
+// ---- Which leg is connected? true = right leg (IDs 1 and 3), false = left leg (IDs 2 and 4) ----
 const bool RIGHT_LEG = true;
 
 #include <FlexCAN_T4.h>
@@ -31,8 +31,8 @@ struct Joint {
 };
 
 Joint joints[] = {
-  {"hip",  RIGHT_LEG ? 2 : 1, -1.0f, 0, 0, 0, false, false, 0, 0, 0},
-  {"knee", RIGHT_LEG ? 4 : 3, +1.0f, 0, 0, 0, false, false, 0, 0, 0},
+  {"hip",  RIGHT_LEG ? 1 : 2, -1.0f, 0, 0, 0, false, false, 0, 0, 0},
+  {"knee", RIGHT_LEG ? 3 : 4, +1.0f, 0, 0, 0, false, false, 0, 0, 0},
 };
 
 bool zeroed = false;

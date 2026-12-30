@@ -50,10 +50,10 @@ void readReplies() {
 
 const char *nameOf(uint8_t id) {
   switch (id) {
-    case 1: return "left hip";
-    case 2: return "right hip";
-    case 3: return "left knee";
-    case 4: return "right knee";
+    case 1: return "right hip";
+    case 2: return "left hip";
+    case 3: return "right knee";
+    case 4: return "left knee";
     default: return "ID not set for PLVR";
   }
 }

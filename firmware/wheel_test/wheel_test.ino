@@ -11,7 +11,7 @@
 //   s       status: speed, position, current, temperature
 //   w 30    spin at 30 rpm for 3 s, then stop     (max 100, negative = other way)
 //   t 0.2   push with 0.2 A for up to 1 s, then coast   (max 0.5, negative = other way)
-//   i 2     set the motor's ID to 1 (left wheel) or 2 (right wheel), saved in the motor. Only one connected.
+//   i 2     set the motor's ID to 1 (right wheel) or 2 (left wheel), saved in the motor. Only one connected.
 //   x       STOP. While moving, any key + Enter stops.
 
 #define BUS Serial1
@@ -219,7 +219,7 @@ void loop() {
     else if (k == 'd') wiringCheck();
     else if (k == 'i') {
       if (hasX && (x == 1 || x == 2)) setId((uint8_t)x);
-      else Serial.println("Use i 1 for the left wheel or i 2 for the right wheel.");
+      else Serial.println("Use i 1 for the right wheel or i 2 for the left wheel.");
     }
     else if (k == 's') status();
     else if (k == 'x') { if (id) stopWheel(); Serial.println("Stopped."); }

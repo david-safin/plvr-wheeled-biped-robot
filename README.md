@@ -12,15 +12,21 @@ stress-tested in simulation, before any of it has to work together.
 
 *CAD render. The robot is not fully assembled yet.*
 
-**Project status:** In progress (December 2026). The left leg and IMU run on
-the bench. The right leg is being assembled. Both wheels have passed their first bench test.
-PLVR has not balanced yet.
+![The right leg crouching and rolling its wheel on the test stand](assets/leg_demo.webp)
+
+*The right leg on the test stand: crouch, roll the wheel at 30 rpm, stand back up.*
+
+**Project status:** In progress (December 2026). The IMU and both legs with
+their wheels run on the bench, one leg at a time. Running everything from one
+Teensy is next. PLVR has not balanced yet.
 
 ## Results at a Glance
 
 | Test | Where | Result |
 |---|---|---|
 | Knee motion, no wheel fitted | Test stand | Reached ±120° |
+| Leg and wheel together, one Teensy | Test stand | Crouched to 45°, rolled at 30 rpm, stood up |
+| Knee torque reading, leg held still | Test stand | Within about 5% of the value from the leg's weight |
 | IMU rate while the leg moves | Test stand | 198–200 Hz, longest gap 9–13 ms |
 | Wheel at 30 rpm, no load | Bench | Held 30–31 rpm, 605 of 605 replies at 200 Hz |
 | IMU noise at rest | Bench | Roll 0.12°, pitch 0.09° |
@@ -49,7 +55,7 @@ flowchart LR
 
 | Part | Qty | Role | State |
 |---|---:|---|---|
-| RobStride EduLite 05 | 4 | Hips and knees, CAN at 1 Mbit/s | Left leg running |
+| RobStride EduLite 05 | 4 | Hips and knees, CAN at 1 Mbit/s | Both legs running, one at a time |
 | Waveshare DDSM315 | 2 | Wheels, RS485 at 115200 baud | Both tested one at a time |
 | Teensy 4.1 | 1 | Controller | Running |
 | SN65HVD230 | 1 | CAN transceiver | Running |
@@ -97,6 +103,8 @@ firmware/               Teensy 4.1 sketches
   imu_read/             IMU check
   leg_imu/              Leg moves while reading the IMU
   wheel_test/           One wheel motor, off the ground
+  leg_wheel/            One leg and its wheel together
+  robot_test/           Both legs, both wheels, and the IMU together
 simulation/             Balance simulation and LQR controller
 tools/                  Python tools for the RobStride USB-CAN adapter
 cad/print/              STL files, sorted by filament colour

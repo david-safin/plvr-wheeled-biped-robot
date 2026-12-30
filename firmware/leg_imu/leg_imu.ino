@@ -15,7 +15,7 @@
 // Counterclockwise, seen from the leg side of the stand, is positive.
 // Motors are only on during a move.
 
-// ---- Which leg is connected? true = right leg (IDs 2 and 4), false = left leg (IDs 1 and 3) ----
+// ---- Which leg is connected? true = right leg (IDs 1 and 3), false = left leg (IDs 2 and 4) ----
 const bool RIGHT_LEG = true;
 
 #include <FlexCAN_T4.h>
@@ -46,8 +46,8 @@ struct Joint {
   uint32_t lastMs;
 };
 Joint J[2] = {
-  {"hip",  RIGHT_LEG ? 2 : 1, -1.0f,  90.0f, 2.0f, 3.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
-  {"knee", RIGHT_LEG ? 4 : 3, +1.0f, 122.0f, 1.2f, 2.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
+  {"hip",  RIGHT_LEG ? 1 : 2, -1.0f,  90.0f, 2.0f, 3.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
+  {"knee", RIGHT_LEG ? 3 : 4, +1.0f, 122.0f, 1.2f, 2.0f, 0, 0, 0, 0, 0, MODE_NONE, 0, false, 0},
 };
 Joint &hip = J[0], &knee = J[1];
 
