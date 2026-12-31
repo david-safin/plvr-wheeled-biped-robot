@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-31
+
+- Knee linkage V3: three slits in the wheel mount let the wheel cable leave
+  through the linkage, so it no longer rubs the tyre. Same part on both legs.
+
+## 2026-12-30
+
+- Moved the e-stop hole 12 mm forward to fit the real button, and added a round
+  seat with a 4 mm roof and a pocket for its lock ring.
+- Updated the controller board layout with the board's printed labels and
+  simpler power wiring.
+
 ## 2026-12-29
 
 - Added print settings beside the STL files.

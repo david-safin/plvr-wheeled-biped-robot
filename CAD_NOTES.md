@@ -5,6 +5,7 @@ Design record from CAD v1 (Dec 18, 2026): changes, range of motion, torque, stre
 **Changed since then**
 - Parts are now printed in ABS (silver, azure accents). The stress and weight figures below assume PLA and have not been rerun for ABS.
 - `KneeLinkage_V2` opens the wheel screw holes from 2.4 to 2.8 mm, so the shank notes about drilling them are done.
+- `KneeLinkage_V3` is V2 plus three 6 mm wide, 5 mm deep slits in the wheel mount. The wheel screws are turned 30 degrees so one slit points straight at the knee, which makes the part the same for both legs. The wheel cable lies in whichever slit lines up with the hub's notch, which keeps it off the tyre.
 - `Body_Chassis_v2` adds 1 mm recesses for the hip rings and side stripes.
 - The top shell prints in two colours, with the logos, PLVR and the top ridge in azure.
 - The hip limit used in firmware is +/-90 deg, tighter than the +/-150 deg below.
@@ -189,7 +190,7 @@ The style follows BD-1's general proportions: backward knees and a forward neck 
   - A neck pad on the 45° nose: 4× M3 heat-set inserts on a 36 × 24 mm pattern, plus a 28 × 10 mm cable slot, wide enough for a CSI camera ribbon.
   - The Body_FutureMezzanine deck sits on 4× M3 × 20 standoffs above the controller and power bays. It has the Pi 5 hole pattern (58 × 49) and a camera ribbon slot.
   - A Pi 5 with its active cooler fits under the top shell.
-- **E-stop:** Ø22.5 mm panel hole at the back end of the top shell's spine. That's the standard 22 mm size for e-stops and power switches.
+- **E-stop:** IDEC YW, Ø22.4 mm hole in the spine, 46 mm behind the hip axis, with a round Ø46 mm seat. The roof is 4 mm thick there, with a Ø38 mm pocket underneath for the lock ring. The contact block hangs about 46 mm below the roof, which leaves about 9 mm above the power board, so nothing tall goes under it.
 - **Rear:**
   - Battery hatch (2× M3).
   - 32 × 14 mm service port for Teensy USB, the CAN breakout and the balance lead.

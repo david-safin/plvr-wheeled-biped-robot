@@ -197,7 +197,12 @@ def top_shell():
     # spine ridge + e-stop seat
     spine=cq.Workplane("XY").box(100,28,7,centered=False).edges("|Z").fillet(6).edges(">Z").fillet(3).val().translate(cq.Vector(-70,-14,ZT2-1))
     sh=sh.fuse(spine)
-    sh=sh.cut(cq.Solid.makeCylinder(11.25,20,cq.Vector(-58,0,ZT2-8),cq.Vector(0,0,1)))
+    # IDEC YW1B e-stop: round seat, 4 mm panel, pocket for the lock ring from below
+    XE,PT=-46.0,ZT2+6
+    up=cq.Vector(0,0,1)
+    sh=sh.fuse(cq.Solid.makeCylinder(23,PT-(ZT2-TS),cq.Vector(XE,0,ZT2-TS),up))
+    sh=sh.cut(cq.Solid.makeCylinder(19,PT-4-(ZT2-TS-3),cq.Vector(XE,0,ZT2-TS-3),up))
+    sh=sh.cut(cq.Solid.makeCylinder(11.2,20,cq.Vector(XE,0,ZT2-8),up))
     # vent slots beside spine
     for xv in (-15,-3,9,21):
         for yy in (1,-1):
